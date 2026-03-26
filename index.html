@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="アポ不足確認">
+<meta name="theme-color" content="#1a1a18">
+<title>アポインター不足確認アプリ</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans',sans-serif;background:#f5f5f3;color:#1a1a18;padding:env(safe-area-inset-top,16px) 16px env(safe-area-inset-bottom,16px);min-height:100vh}
+.header{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #e0ded6}
+.header-icon{width:36px;height:36px;background:#1a1a18;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.header-icon svg{width:20px;height:20px;stroke:#fff;fill:none}
+h1{font-size:15px;font-weight:500;color:#1a1a18}
+.header-sub{font-size:11px;color:#888780;margin-top:1px}
+.wrap{max-width:700px;margin:0 auto}
+.section{background:#ffffff;border:1px solid #e0ded6;border-radius:12px;padding:16px 20px;margin-bottom:14px}
+.section-title{font-size:12px;font-weight:500;color:#888780;margin-bottom:12px;text-transform:none}
+.row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.row label{font-size:13px;color:#5f5e5a;min-width:160px}
+input[type=number]{font-size:14px;padding:7px 10px;border:1px solid #d3d1c7;border-radius:8px;background:#f5f5f3;color:#1a1a18;outline:none;-webkit-appearance:none}
+input[type=number]:focus{border-color:#1a1a18;background:#fff}
+input[type=range]{flex:1;min-width:100px;accent-color:#1a1a18;height:20px}
+.val{font-size:14px;font-weight:500;min-width:44px;color:#1a1a18}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;padding:8px 6px;font-weight:500;color:#888780;border-bottom:1px solid #e0ded6;white-space:nowrap;font-size:12px}
+tbody td{padding:9px 6px;border-bottom:1px solid #e0ded6;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:500}
+.bb{background:#E6F1FB;color:#0C447C}
+.bt{background:#E1F5EE;color:#085041}
+.num-in{width:80px;font-size:13px;padding:6px 8px;border:1px solid #d3d1c7;border-radius:8px;background:#f5f5f3;color:#1a1a18;outline:none}
+.num-in:focus{border-color:#1a1a18;background:#fff}
+.computed{font-weight:500;color:#1a1a18}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#f5f5f3;border-radius:8px;padding:12px 14px}
+.metric .mlabel{font-size:12px;color:#888780;margin-bottom:4px}
+.metric .mval{font-size:20px;font-weight:500}
+.metric .munit{font-size:11px;color:#888780;margin-top:2px}
+.divider{border:none;border-top:1px solid #e0ded6;margin:12px 0}
+.month-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.month-grid{grid-template-columns:1fr}}
+.mcard{border:1px solid #e0ded6;border-radius:10px;padding:12px 14px}
+.mcard.action-card{border:2px solid #1D9E75}
+.mcard .mtitle{font-size:12px;font-weight:500;color:#888780;margin-bottom:8px;line-height:1.4}
+.mcard .mrow{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;gap:8px}
+.mcard .mrow span:first-child{color:#888780;flex:1}
+.mcard .mrow span:last-child{font-weight:500;white-space:nowrap}
+.mcard .mrow.indent span:first-child{padding-left:8px;font-size:12px;color:#888780}
+.mcard .mrow.indent span:last-child{font-size:12px}
+.msep{border:none;border-top:1px dashed #e0ded6;margin:6px 0}
+.group-label{font-size:11px;font-weight:500;color:#888780;margin:8px 0 4px}
+.apo-footer{border-top:1px solid #e0ded6;margin-top:8px;padding-top:8px}
+.apo-main{display:flex;justify-content:space-between;font-size:14px;font-weight:500;margin-bottom:4px;gap:8px}
+.apo-main span:first-child{color:#888780;font-size:13px;flex:1}
+.apo-sub{font-size:11px;color:#888780;margin-top:6px;line-height:1.5}
+.surplus{color:#0F6E56}
+.deficit{color:#A32D2D}
+.recruit-box{border-radius:8px;padding:10px 12px;margin-top:10px}
+.recruit-box .rlabel{font-size:11px;margin-bottom:4px;font-weight:500}
+.recruit-box .rval{font-size:16px;font-weight:500;line-height:1.4}
+.recruit-box .rsub{font-size:11px;margin-top:4px;line-height:1.5}
+.rb-ok{background:#E1F5EE}.rb-ok .rlabel,.rb-ok .rsub{color:#085041}.rb-ok .rval{color:#0F6E56}
+.rb-need{background:#FAEEDA}.rb-need .rlabel,.rb-need .rsub{color:#633806}.rb-need .rval{color:#854F0B}
+.ret-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ret-label{font-size:13px;color:#5f5e5a;min-width:160px}
+.ret-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:500;margin-right:4px}
+.tag1{background:#FAEEDA;color:#633806}
+.tag2{background:#E6F1FB;color:#0C447C}
+.ref-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#5f5e5a;text-decoration:none;padding:8px 14px;border:1px solid #d3d1c7;border-radius:8px;background:#f5f5f3;margin-bottom:14px}
+.ref-link:active{background:#e8e8e6}
+.ref-icon{width:14px;height:14px;flex-shrink:0}
+.hint{font-size:12px;color:#888780;line-height:1.7;margin-top:8px;padding:10px 14px;background:#f5f5f3;border-radius:8px}
+.install-banner{display:none;align-items:center;gap:10px;background:#1a1a18;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:14px;font-size:13px}
+.install-banner button{margin-left:auto;background:#fff;color:#1a1a18;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="install-banner" id="install_banner">
+  <span>📲 ホーム画面に追加してアプリとして使えます</span>
+  <button onclick="installApp()">インストール</button>
+</div>
+
+<div class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+    </svg>
+  </div>
+  <div>
+    <h1>アポインター不足確認アプリ</h1>
+    <div class="header-sub">募集シフト時間・アポ達成予測</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">基本設定</div>
+  <div class="row">
+    <label>目標アポ数（件/月）</label>
+    <input type="number" id="target_apo" value="10" min="1" step="1" style="width:100px" oninput="calc()">
+  </div>
+  <div class="row">
+    <label>出席率</label>
+    <input type="range" id="attendance" min="10" max="100" value="80" step="1" oninput="document.getElementById('att_val').textContent=this.value+'%';calc()">
+    <span class="val" id="att_val">80%</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">現状シフト入力（月間総シフト時間）</div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>区分</th>
+        <th>総シフト時間<br><span style="font-weight:400;font-size:10px">h/月（全員合算）</span></th>
+        <th>CPH</th>
+        <th>架電時間<br><span style="font-weight:400;font-size:10px">h/月</span></th>
+        <th>アポ数<br><span style="font-weight:400;font-size:10px">件/月</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge bb">既存</span></td>
+        <td><input class="num-in" type="number" id="ex_shift" value="360" min="0" step="10" oninput="calc()"></td>
+        <td><span style="color:#888780">0.26</span></td>
+        <td class="computed" id="ex_time">—</td>
+        <td class="computed" id="ex_apo">—</td>
+      </tr>
+      <tr>
+        <td><span class="badge bt">新人</span><div style="font-size:10px;color:#888780;margin-top:2px">翌月→既存</div></td>
+        <td><input class="num-in" type="number" id="nw_shift" value="200" min="0" step="10" oninput="calc()"></td>
+        <td><span style="color:#888780">0.18</span></td>
+        <td class="computed" id="nw_time">—</td>
+        <td class="computed" id="nw_apo">—</td>
+      </tr>
+      <tr style="background:#f5f5f3">
+        <td colspan="3" style="font-weight:500;font-size:12px;color:#888780">現状合計</td>
+        <td class="computed" id="total_time">—</td>
+        <td class="computed" id="total_apo">—</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <hr class="divider">
+  <div class="metrics">
+    <div class="metric">
+      <div class="mlabel">現状のアポ数</div>
+      <div class="mval" id="s_cur_apo">—</div>
+      <div class="munit">件/月</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">目標との過不足</div>
+      <div class="mval" id="s_apo_diff">—</div>
+      <div class="munit">件/月</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">新人追加シミュレーション</div>
+  <div class="row">
+    <label>追加新人の月間総シフト時間</label>
+    <input type="number" id="add_shift" value="0" min="0" step="10" style="width:100px" oninput="calc()">
+    <span style="font-size:12px;color:#888780">h/月</span>
+  </div>
+  <div class="ret-row">
+    <span class="ret-label"><span class="ret-tag tag1">1ヶ月目</span>追加新人 離職率</span>
+    <input type="range" id="ret1" min="10" max="100" value="90" step="1" oninput="document.getElementById('ret1_val').textContent=this.value+'%';calc()">
+    <span class="val" id="ret1_val">90%</span>
+  </div>
+  <div class="ret-row">
+    <span class="ret-label"><span class="ret-tag tag2">2ヶ月目</span>追加新人→既存 離職率</span>
+    <input type="range" id="ret2" min="10" max="100" value="80" step="1" oninput="document.getElementById('ret2_val').textContent=this.value+'%';calc()">
+    <span class="val" id="ret2_val">80%</span>
+  </div>
+  <a class="ref-link" href="https://docs.google.com/spreadsheets/d/1oDizj39zq3CB8nCVsop2_TYZTUppGXwI/edit?gid=1348211515#gid=1348211515&range=A1:J1" target="_blank">
+    <svg class="ref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+    </svg>
+    離職率参考データを開く
+  </a>
+
+  <div class="month-grid">
+    <div class="mcard action-card">
+      <div class="mtitle"><span class="ret-tag tag1">1ヶ月目</span> CPH 0.18（新人）← 募集判断</div>
+      <div class="mrow"><span>実効シフト（×離職率①）</span><span id="m1_eff">—</span></div>
+      <div class="mrow"><span>追加架電時間</span><span id="m1_time">—</span></div>
+      <div class="mrow"><span>追加アポ数</span><span id="m1_add_apo">—</span></div>
+      <div class="mrow"><span>合計架電時間</span><span id="m1_total_time">—</span></div>
+      <div class="apo-footer">
+        <div class="apo-main"><span>合計アポ / 目標</span><span id="m1_total_apo">—</span></div>
+        <div class="apo-main"><span>アポ達成の過不足</span><span id="m1_apo_diff">—</span></div>
+      </div>
+      <div class="recruit-box" id="recruit_box"></div>
+    </div>
+
+    <div class="mcard">
+      <div class="mtitle"><span class="ret-tag tag2">2ヶ月目</span> 全員既存換算・離職考慮後</div>
+      <div style="font-size:10px;color:#888780;margin-bottom:8px;line-height:1.5">現状の新人も既存昇格。全員 CPH 0.26。</div>
+      <div class="group-label">① もともとの既存（×0.95）</div>
+      <div class="mrow indent"><span>架電時間</span><span id="m2_ex_time">—</span></div>
+      <div class="mrow indent"><span>アポ数</span><span id="m2_ex_apo">—</span></div>
+      <hr class="msep">
+      <div class="group-label">② 現状新人 → 既存昇格（×0.95）</div>
+      <div class="mrow indent"><span>架電時間</span><span id="m2_nw_time">—</span></div>
+      <div class="mrow indent"><span>アポ数</span><span id="m2_nw_apo">—</span></div>
+      <hr class="msep">
+      <div class="group-label">③ 追加新人 → 既存昇格（×離職率②）</div>
+      <div class="mrow indent"><span>架電時間</span><span id="m2_add_time">—</span></div>
+      <div class="mrow indent"><span>アポ数</span><span id="m2_add_apo">—</span></div>
+      <div class="apo-footer">
+        <div class="apo-main"><span>合計アポ / 目標</span><span id="m2_total_apo">—</span></div>
+        <div class="apo-main"><span>アポ達成の過不足</span><span id="m2_apo_diff">—</span></div>
+        <div class="apo-sub" id="m2_note"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hint" id="sim_hint" style="display:none"></div>
+</div>
+
+</div>
+
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('install_banner').style.display='flex';
+});
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(()=>{
+      deferredPrompt=null;
+      document.getElementById('install_banner').style.display='none';
+    });
+  }
+}
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install_banner').style.display='none';
+});
+
+function v(id){return parseFloat(document.getElementById(id).value)||0}
+function setApo(elId,val){
+  var el=document.getElementById(elId);
+  el.textContent=(val>=0?'+':'')+val.toFixed(1)+' 件';
+  el.style.color=val>=0?'#0F6E56':'#A32D2D';
+}
+function calc(){
+  var att=v('attendance')/100;
+  var ret1=v('ret1')/100;
+  var ret2=v('ret2')/100;
+  var tgt=v('target_apo');
+  var addS=v('add_shift');
+  var exT=v('ex_shift')*att;
+  var nwT=v('nw_shift')*att;
+  var totT=exT+nwT;
+  var exA=exT*0.26;
+  var nwA=nwT*0.18;
+  var totA=exA+nwA;
+  document.getElementById('ex_time').textContent=exT.toFixed(1);
+  document.getElementById('ex_apo').textContent=exA.toFixed(1);
+  document.getElementById('nw_time').textContent=nwT.toFixed(1);
+  document.getElementById('nw_apo').textContent=nwA.toFixed(1);
+  document.getElementById('total_time').textContent=totT.toFixed(1);
+  document.getElementById('total_apo').textContent=totA.toFixed(1);
+  document.getElementById('s_cur_apo').textContent=totA.toFixed(1);
+  var curDiff=totA-tgt;
+  var dEl=document.getElementById('s_apo_diff');
+  dEl.textContent=(curDiff>=0?'+':'')+curDiff.toFixed(1);
+  dEl.className='mval '+(curDiff>=0?'surplus':'deficit');
+  var apoShortage=tgt-totA;
+  var m1Eff=addS*ret1;
+  var m1T=m1Eff*att;
+  var m1AddA=m1T*0.18;
+  var m1TotT=totT+m1T;
+  var m1TotA=totA+m1AddA;
+  var m1Diff=m1TotA-tgt;
+  document.getElementById('m1_eff').textContent=m1Eff.toFixed(1)+' h';
+  document.getElementById('m1_time').textContent=m1T.toFixed(1)+' h';
+  document.getElementById('m1_add_apo').textContent=m1AddA.toFixed(1)+' 件';
+  document.getElementById('m1_total_time').textContent=m1TotT.toFixed(1)+' h';
+  document.getElementById('m1_total_apo').textContent=m1TotA.toFixed(1)+' 件 / '+tgt.toFixed(0)+' 件';
+  setApo('m1_apo_diff',m1Diff);
+  var rb=document.getElementById('recruit_box');
+  var needShift=att*ret1>0?(apoShortage/0.18)/(att*ret1):0;
+  if(apoShortage<=0){
+    rb.className='recruit-box rb-ok';
+    rb.innerHTML='<div class="rlabel">募集判断</div><div class="rval">現状でアポ目標を達成。追加募集は不要です。</div>';
+  } else if(addS===0){
+    rb.className='recruit-box rb-need';
+    rb.innerHTML='<div class="rlabel">募集判断 — 目標達成に必要な追加シフト時間</div><div class="rval">+'+Math.ceil(needShift)+' h 募集が必要</div><div class="rsub">不足 '+apoShortage.toFixed(1)+'件 ÷ CPH 0.18 ÷ 出席率'+Math.round(att*100)+'% ÷ 離職率①'+Math.round(ret1*100)+'%</div>';
+  } else if(m1Diff<0){
+    var moreShift=att*ret1>0?(Math.abs(m1Diff)/0.18)/(att*ret1):0;
+    rb.className='recruit-box rb-need';
+    rb.innerHTML='<div class="rlabel">募集判断 — あと '+Math.abs(m1Diff).toFixed(1)+' 件不足</div><div class="rval">あと +'+Math.ceil(moreShift)+' h 追加募集が必要</div><div class="rsub">合計必要シフト: '+Math.ceil(needShift)+'h（現在 '+addS+'h）</div>';
+  } else {
+    rb.className='recruit-box rb-ok';
+    rb.innerHTML='<div class="rlabel">募集判断 — 目標達成</div><div class="rval">追加 '+addS+'h で +'+m1Diff.toFixed(1)+' 件 達成</div><div class="rsub">必要最低 '+Math.ceil(needShift)+'h に対し設定中。余剰は離職バッファです。</div>';
+  }
+  var m2ExT=v('ex_shift')*0.95*att;
+  var m2ExA=m2ExT*0.26;
+  var m2NwT=v('nw_shift')*0.95*att;
+  var m2NwA=m2NwT*0.26;
+  var m2AddT=addS*ret2*att;
+  var m2AddA=m2AddT*0.26;
+  var m2TotA=m2ExA+m2NwA+m2AddA;
+  var m2Diff=m2TotA-tgt;
+  document.getElementById('m2_ex_time').textContent=m2ExT.toFixed(1)+' h';
+  document.getElementById('m2_ex_apo').textContent=m2ExA.toFixed(1)+' 件';
+  document.getElementById('m2_nw_time').textContent=m2NwT.toFixed(1)+' h';
+  document.getElementById('m2_nw_apo').textContent=m2NwA.toFixed(1)+' 件';
+  document.getElementById('m2_add_time').textContent=m2AddT.toFixed(1)+' h';
+  document.getElementById('m2_add_apo').textContent=m2AddA.toFixed(1)+' 件';
+  document.getElementById('m2_total_apo').textContent=m2TotA.toFixed(1)+' 件 / '+tgt.toFixed(0)+' 件';
+  setApo('m2_apo_diff',m2Diff);
+  var mn=document.getElementById('m2_note');
+  mn.textContent=m2Diff>=0
+    ?'全員既存換算で目標達成できます。既存5%離職・追加新人'+Math.round(ret2*100)+'%残存込みの数字です。'
+    :'既存5%離職＋追加新人'+Math.round(ret2*100)+'%残存で'+Math.abs(m2Diff).toFixed(1)+'件 不足の見込みです。継続採用を検討してください。';
+  var hint=document.getElementById('sim_hint');
+  var ht='';
+  if(addS>0){
+    if(m1Diff>=0&&m2Diff>=0) ht='1・2ヶ月目ともにアポ目標をカバーできています。翌月は現状シフト欄を更新して再計算してください。';
+    else if(m1Diff>=0&&m2Diff<0) ht='1ヶ月目はOKですが、2ヶ月目は既存離職5%の影響で'+Math.abs(m2Diff).toFixed(1)+'件 不足する見込みです。';
+    else ht='1ヶ月目のアポがまだ不足しています。左カードの募集判断を参考に追加シフトを増やしてください。';
+  }
+  if(ht){hint.textContent=ht;hint.style.display='block';}
+  else hint.style.display='none';
+}
+calc();
+</script>
+</body>
+</html>
